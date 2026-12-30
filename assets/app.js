@@ -50,6 +50,8 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
   if (search) search.addEventListener("input", applyFilter);
+  var searchBtn = document.getElementById("service-search-btn");
+  if (searchBtn && search) searchBtn.addEventListener("click", function(){ applyFilter(); search.focus(); });
   buttons.forEach(function(b){
     b.addEventListener("click", function(){
       activeCat = b.getAttribute("data-filter");
