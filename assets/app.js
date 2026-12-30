@@ -393,4 +393,76 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     });
   }
+
+  /* منظم مواعيد دفع الفواتير (تخزين محلي فقط) */
+  var billTool = document.getElementById("bill-tool");
+  if (billTool) {
+    var KEY = "khadamat-dz-bills-v1";
+    var load = function(){ try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ return []; } };
+    var save = function(b){ try { localStorage.setItem(KEY, JSON.stringify(b)); } catch(e){} };
+    var bills = load();
+    var nextDue = function(b){
+      var now = new Date(); var y = now.getFullYear(), m = now.getMonth();
+      var due = new Date(y, m + (b.offset || 0), b.day);
+      var today = new Date(y, m, now.getDate());
+      if (due < today) due = new Date(y, m + (b.offset || 0) + 1, b.day);
+      return due;
+    };
+    var render = function(){
+      var list = document.getElementById("bill-list");
+      var out = document.getElementById("bill-result");
+      list.innerHTML = "";
+      if (!bills.length) { out.textContent = "أضف فاتورتك الأولى لبدء التنظيم."; return; }
+      var today = new Date(); today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      var sorted = bills.slice().sort(function(a,b){ return nextDue(a) - nextDue(b); });
+      var total = 0;
+      sorted.forEach(function(b){
+        var due = nextDue(b);
+        var days = Math.round((due - today) / 86400000);
+        if (b.amount) total += b.amount;
+        var li = document.createElement("li");
+        var when = days === 0 ? "اليوم" : days === 1 ? "غدًا" : "بعد " + days + " يومًا";
+        li.textContent = b.name + " — الاستحقاق القادم: " + due.toLocaleDateString("ar-DZ") + " (" + when + ")" +
+          (b.amount ? " — نحو " + b.amount.toLocaleString("ar-DZ") + " دج" : "") + " ";
+        var paid = document.createElement("button");
+        paid.type = "button"; paid.className = "btn secondary"; paid.textContent = "دفعت";
+        paid.addEventListener("click", function(){
+          var now = new Date();
+          var cur = new Date(now.getFullYear(), now.getMonth() + (b.offset || 0), b.day);
+          var t = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          b.offset = (b.offset || 0) + (cur < t ? 2 : 1);
+          save(bills); render();
+        });
+        var del = document.createElement("button");
+        del.type = "button"; del.className = "btn secondary"; del.textContent = "حذف";
+        del.setAttribute("aria-label", "حذف " + b.name);
+        del.addEventListener("click", function(){
+          bills = bills.filter(function(x){ return x !== b; }); save(bills); render();
+        });
+        li.appendChild(paid); li.appendChild(document.createTextNode(" ")); li.appendChild(del);
+        list.appendChild(li);
+      });
+      out.textContent = "لديك " + bills.length + " فاتورة منظمة" +
+        (total ? "، ومجموع مبالغها التقريبية " + total.toLocaleString("ar-DZ") + " دج" : "") +
+        ". الأقرب أجلًا في الأعلى.";
+    };
+    document.getElementById("bill-add").addEventListener("click", function(){
+      var name = document.getElementById("bill-name").value.trim();
+      var day = parseInt(document.getElementById("bill-day").value, 10);
+      var amount = parseFloat(document.getElementById("bill-amount").value);
+      var out = document.getElementById("bill-result");
+      if (!name) { out.textContent = "اكتب اسم الفاتورة أولًا."; return; }
+      if (isNaN(day) || day < 1 || day > 28) { out.textContent = "أدخل يوم استحقاق بين 1 و28."; return; }
+      bills.push({ name: name, day: day, amount: isNaN(amount) || amount < 0 ? 0 : amount, offset: 0 });
+      save(bills);
+      document.getElementById("bill-name").value = "";
+      document.getElementById("bill-day").value = "";
+      document.getElementById("bill-amount").value = "";
+      render();
+    });
+    document.getElementById("bill-clear").addEventListener("click", function(){
+      bills = []; save(bills); render();
+    });
+    render();
+  }
 });
