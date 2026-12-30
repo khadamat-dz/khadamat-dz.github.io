@@ -154,6 +154,64 @@ document.addEventListener("DOMContentLoaded", function () {
     calc();
   }
 
+
+  /* فاحص أهلية منحة التمدرس */
+  var tamForm = document.getElementById("tamdross-form");
+  if (tamForm) {
+    tamForm.addEventListener("submit", function(e){
+      e.preventDefault();
+      var fails = [], missing = 0;
+      tamForm.querySelectorAll("fieldset[data-q]").forEach(function(fs){
+        var picked = fs.querySelector("input:checked");
+        if (!picked) { missing++; return; }
+        if (picked.value !== fs.getAttribute("data-good")) fails.push(fs.getAttribute("data-label"));
+      });
+      var out = document.getElementById("tamdross-result");
+      if (missing) { out.textContent = "أجب عن كل الأسئلة أولًا (" + missing + " سؤال دون إجابة)."; return; }
+      if (!fails.length) {
+        out.innerHTML = "حسب إجاباتك، تبدو الشروط الأساسية لمنحة التمدرس متوفرة. هذه نتيجة إرشادية فقط وليست قرارًا رسميًا: جهّز ملفك وأودعه لدى مؤسسة التمدرس في الأجل المعلن، والقرار بعد دراسة الملف والتحقق.";
+      } else {
+        out.innerHTML = "حسب إجاباتك، يوجد شرط أو وثيقة تحتاج معالجة: <strong>" + fails.join("؛ ") + "</strong>. هذه نتيجة إرشادية فقط؛ اسأل مؤسسة التمدرس أو مديرية النشاط الاجتماعي والتضامن قبل انتهاء أجل الإيداع.";
+      }
+    });
+  }
+
+  /* حاسبة معدل البكالوريا (معاملات قابلة للتحرير حسب الشعبة) */
+  var bacRows = document.getElementById("bac-rows");
+  if (bacRows) {
+    var addBacRow = function(name){
+      var div = document.createElement("div");
+      div.className = "row";
+      div.innerHTML = '<div><label>المادة</label><input type="text" class="subj" placeholder="مثال: رياضيات"></div>' +
+        '<div><label>العلامة /20</label><input type="number" class="grade" min="0" max="20" step="0.25" inputmode="decimal"></div>' +
+        '<div><label>المعامل</label><input type="number" class="coef" min="1" max="10" step="1" value="1" inputmode="numeric"></div>' +
+        '<button type="button" class="btn secondary del" aria-label="حذف المادة">حذف</button>';
+      if (name) div.querySelector(".subj").value = name;
+      div.querySelector(".del").addEventListener("click", function(){ div.remove(); calcBac(); });
+      div.addEventListener("input", calcBac);
+      bacRows.appendChild(div);
+    };
+    var calcBac = function(){
+      var sum = 0, coefs = 0, count = 0;
+      bacRows.querySelectorAll(".row").forEach(function(r){
+        var g = parseFloat(r.querySelector(".grade").value);
+        var c = parseFloat(r.querySelector(".coef").value);
+        if (!isNaN(g) && !isNaN(c) && c > 0 && g >= 0 && g <= 20) { sum += g * c; coefs += c; count++; }
+      });
+      var out = document.getElementById("bac-result");
+      if (coefs > 0) {
+        var avg = sum / coefs;
+        var note = avg >= 10 ? "تقدير فوق عتبة النجاح المعتادة (10/20)." : "تقدير دون 10/20 — ركّز على المواد ذات المعامل الأكبر في شعبتك.";
+        out.textContent = "المعدل التقديري: " + avg.toFixed(2) + " / 20 (من " + count + " مادة، مجموع المعاملات " + coefs + "). " + note + " المعدل الرسمي يصدر في كشف نقاط الديوان الوطني.";
+      } else {
+        out.textContent = "أدخل علامة مادة واحدة على الأقل لحساب المعدل.";
+      }
+    };
+    ["رياضيات","لغة عربية","فرنسية","إنجليزية","علوم طبيعية","فيزياء","فلسفة","تاريخ وجغرافيا"].forEach(addBacRow);
+    document.getElementById("bac-add").addEventListener("click", function(){ addBacRow(""); });
+    calcBac();
+  }
+
   /* صفحة اتصل بنا: نموذج تعبئة تلقائية + معاينة + نسخ الرسالة.
      بريد التواصل فارغ حاليًا بقرار صاحب الموقع حتى يزوّدنا ببريد جديد.
      عند توفره: ضع أجزاءه هنا مقسمة ومعكوسة (كل جزء معكوس الحروف، والأجزاء بترتيب عكسي)

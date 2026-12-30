@@ -140,3 +140,9 @@ header.site nav.main ul.cat-menu{background:#fff}
 header.site nav.main ul.cat-menu a{color:var(--brand2);background:transparent}
 header.site nav.main ul.cat-menu a:hover,header.site nav.main ul.cat-menu a:focus{background:#e7f3ec;color:var(--brand2)}
 header.site nav.main ul.cat-menu a[aria-current="page"]{background:var(--brand);color:#fff}
+
+/* قائمة التعليم المجموعة القابلة للتمرير */
+ul.cat-menu{max-height:min(70vh,560px);overflow-y:auto;overscroll-behavior:contain}
+ul.cat-menu li.cat-head{font-weight:800;color:var(--brand2);background:#eef6f1;border-radius:8px;padding:.35rem .75rem;margin:.45rem 0 .2rem;font-size:.92rem}
+ul.cat-menu li.cat-head:first-child{margin-top:0}
+ul.cat-menu li:first-child a{font-weight:400;border-bottom:0;margin-bottom:0}
