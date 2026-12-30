@@ -349,3 +349,20 @@ img,svg,video{max-width:100%;height:auto}
 
 ul.cat-menu li.menu-close{display:none}
 @media(max-width:640px){ul.cat-menu li.menu-close{display:block}}
+
+/* قوائم فرعية منسدلة داخل القائمة الأم */
+ul.cat-menu li.sub{margin:.3rem 0}
+details.submenu{border:0;background:transparent;padding:0;margin:0;border-radius:0}
+details.submenu>summary{list-style:none;cursor:pointer;font-weight:800;color:var(--brand2);
+  background:var(--mint);border-radius:10px;padding:.5rem .8rem;line-height:1.5;
+  display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+details.submenu>summary::-webkit-details-marker{display:none}
+details.submenu>summary::after{content:"▾";font-size:.85em;transition:transform .18s ease}
+details.submenu[open]>summary::after{transform:rotate(180deg)}
+details.submenu>summary:hover{background:#d2ead9}
+ul.sub-menu{list-style:none;margin:.25rem 0 .1rem;padding:0 .35rem 0 0;
+  border-inline-start:3px solid var(--mint)}
+details.submenu[open] ul.sub-menu{animation:faq-in .22s ease both}
+@media(max-width:640px){
+  details.submenu>summary{padding:.48rem .7rem;font-size:.95rem}
+}

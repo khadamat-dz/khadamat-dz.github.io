@@ -55,6 +55,42 @@ document.addEventListener("DOMContentLoaded", function () {
     placeMenu(d);
     syncAria(d);
   };
+  /* قوائم فرعية منسدلة داخل كل قائمة أم لتخفيف طولها:
+     كل عنوان مجموعة يصبح قائمة فرعية قابلة للطي، واحدة مفتوحة في كل مرة */
+  catMenus.forEach(function (d) {
+    var menu = d.querySelector("ul.cat-menu");
+    if (!menu) return;
+    var heads = Array.prototype.slice.call(menu.querySelectorAll("li.cat-head"));
+    if (heads.length < 2) return;
+    heads.forEach(function (head) {
+      var items = [];
+      var n = head.nextElementSibling;
+      while (n && !n.classList.contains("cat-head")) {
+        var next = n.nextElementSibling;
+        items.push(n);
+        n = next;
+      }
+      var li = document.createElement("li");
+      li.className = "sub";
+      var det = document.createElement("details");
+      det.className = "submenu";
+      var sum = document.createElement("summary");
+      sum.textContent = head.textContent;
+      var ul = document.createElement("ul");
+      ul.className = "sub-menu";
+      items.forEach(function (it) { ul.appendChild(it); });
+      det.appendChild(sum);
+      det.appendChild(ul);
+      li.appendChild(det);
+      head.parentNode.replaceChild(li, head);
+      if (ul.querySelector('a[aria-current="page"]')) det.open = true;
+      sum.addEventListener("click", function () {
+        menu.querySelectorAll("details.submenu").forEach(function (o) {
+          if (o !== det) o.open = false;
+        });
+      });
+    });
+  });
   window.addEventListener("resize", function () {
     catMenus.forEach(function (d) { if (d.open) placeMenu(d); });
   });
