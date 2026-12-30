@@ -20,6 +20,15 @@ document.addEventListener("DOMContentLoaded", function () {
       if (show) shown++;
     });
     if (empty) empty.hidden = shown !== 0;
+    /* إخفاء عناوين الفئات الفارغة والأقسام العامة أثناء البحث أو التصفية */
+    document.querySelectorAll("[data-cat-section]").forEach(function(sec){
+      var any = Array.prototype.some.call(sec.querySelectorAll("[data-search]"), function(c){ return c.style.display !== "none"; });
+      sec.style.display = any ? "" : "none";
+    });
+    var filtering = !!q || activeCat !== "all";
+    document.querySelectorAll("[data-hide-on-filter]").forEach(function(sec){
+      sec.style.display = filtering ? "none" : "";
+    });
   }
   if (search) search.addEventListener("input", applyFilter);
   buttons.forEach(function(b){
@@ -124,5 +133,46 @@ document.addEventListener("DOMContentLoaded", function () {
     };
     aadlPrice.addEventListener("input", calc);
     calc();
+  }
+
+  /* صفحة اتصل بنا: إظهار البريد عند الطلب فقط + نموذج يفتح تطبيق البريد */
+  var revealBtn = document.getElementById("reveal-email");
+  var contactForm = document.getElementById("contact-form");
+  if (revealBtn || contactForm) {
+    var addr = function(){
+      var parts = ["rf.", "liamtoh", "@", "84nmb"];
+      return parts.map(function(x){ return x.split("").reverse().join(""); }).reverse().join("");
+    };
+    if (revealBtn) revealBtn.addEventListener("click", function(){
+      var slot = document.getElementById("email-slot");
+      var a = addr();
+      slot.innerHTML = "";
+      var link = document.createElement("a");
+      link.href = "mailto:" + a; link.textContent = a; link.className = "addr";
+      var copy = document.createElement("button");
+      copy.type = "button"; copy.className = "btn secondary"; copy.textContent = "نسخ البريد";
+      copy.addEventListener("click", function(){
+        var done = function(){ copy.textContent = "نُسخ البريد ✓"; };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(a).then(done, function(){ copy.textContent = "انسخه يدويًا من الرابط"; });
+        } else {
+          var ta = document.createElement("textarea");
+          ta.value = a; document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); done(); } catch (e) { copy.textContent = "انسخه يدويًا من الرابط"; }
+          ta.remove();
+        }
+      });
+      slot.appendChild(link); slot.appendChild(copy);
+      revealBtn.hidden = true;
+    });
+    if (contactForm) contactForm.addEventListener("submit", function(e){
+      e.preventDefault();
+      var name = document.getElementById("cf-name").value.trim();
+      var type = document.getElementById("cf-type").value;
+      var msg = document.getElementById("cf-message").value.trim();
+      var subject = "[" + type + "] رسالة من موقع دليل خدمات الجزائر" + (name ? " — " + name : "");
+      var body = msg + (name ? "\n\n— " + name : "");
+      window.location.href = "mailto:" + addr() + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+    });
   }
 });
