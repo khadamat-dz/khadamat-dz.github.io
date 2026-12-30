@@ -61,6 +61,17 @@ document.addEventListener("DOMContentLoaded", function () {
   catMenus.forEach(function (d) {
     var s = d.querySelector("summary");
     if (!s) return;
+    var menu = d.querySelector("ul.cat-menu");
+    if (menu && !menu.querySelector(".menu-close")) {
+      var li = document.createElement("li");
+      li.className = "menu-close";
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = "إغلاق ✕";
+      btn.addEventListener("click", function () { closeMenu(d); s.focus(); });
+      li.appendChild(btn);
+      menu.insertBefore(li, menu.firstChild);
+    }
     syncAria(d);
     s.addEventListener("click", function (e) {
       e.preventDefault(); /* نتولى الفتح/الإغلاق بأنفسنا لأجل حركة التلاشي */
