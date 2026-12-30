@@ -465,4 +465,36 @@ document.addEventListener("DOMContentLoaded", function () {
     });
     render();
   }
+
+  /* قائمة ملف المنحة والإيواء */
+  var jamiaaBoxes = Array.prototype.slice.call(document.querySelectorAll("[data-jamiaa-check]"));
+  if (jamiaaBoxes.length) {
+    var JKEY = "khadamat-dz-jamiaa-checklist-v1";
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(JKEY) || "{}"); } catch (err) { saved = {}; }
+    var jbar = document.getElementById("jamiaa-progress");
+    var jlabel = document.getElementById("jamiaa-label");
+    var jupdate = function(){
+      var done = jamiaaBoxes.filter(function(b){ return b.checked; }).length;
+      if (jbar) { jbar.max = jamiaaBoxes.length; jbar.value = done; }
+      if (jlabel) jlabel.textContent = "جهّزت " + done + " من " + jamiaaBoxes.length + " وثيقة." +
+        (done === jamiaaBoxes.length ? " ملفك مكتمل ظاهريًا؛ راجع الوثائق الدقيقة في المنصة قبل الإيداع." : "");
+      var state = {};
+      jamiaaBoxes.forEach(function(b){ state[b.getAttribute("data-jamiaa-check")] = b.checked; });
+      try { localStorage.setItem(JKEY, JSON.stringify(state)); } catch (err) {}
+    };
+    jamiaaBoxes.forEach(function(b){
+      b.checked = !!saved[b.getAttribute("data-jamiaa-check")];
+      b.addEventListener("change", jupdate);
+    });
+    jupdate();
+    var jprint = document.getElementById("jamiaa-print");
+    if (jprint) jprint.addEventListener("click", function(){ window.print(); });
+    var jclear = document.getElementById("jamiaa-clear");
+    if (jclear) jclear.addEventListener("click", function(){
+      jamiaaBoxes.forEach(function(b){ b.checked = false; });
+      try { localStorage.removeItem(JKEY); } catch (err) {}
+      jupdate();
+    });
+  }
 });
