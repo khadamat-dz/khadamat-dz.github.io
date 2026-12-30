@@ -30,12 +30,34 @@ document.addEventListener("DOMContentLoaded", function () {
       syncAria(d);
     }, CLOSE_MS);
   };
+  var placeMenu = function (d) {
+    /* على الهاتف: القائمة ثابتة الموضع أسفل الشريحة مباشرة،
+       لأن شريط التصنيفات القابل للتمرير يقصّ القوائم المطلقة داخله */
+    var menu = d.querySelector("ul.cat-menu");
+    var s = d.querySelector("summary");
+    if (!menu || !s) return;
+    if (window.innerWidth <= 640) {
+      var r = s.getBoundingClientRect();
+      menu.style.position = "fixed";
+      menu.style.top = Math.round(r.bottom + 8) + "px";
+      menu.style.left = "12px";
+      menu.style.right = "12px";
+      menu.style.maxHeight = Math.max(180, window.innerHeight - r.bottom - 24) + "px";
+    } else {
+      menu.style.position = ""; menu.style.top = "";
+      menu.style.left = ""; menu.style.right = ""; menu.style.maxHeight = "";
+    }
+  };
   var openMenu = function (d) {
     cancelClose(d);
     catMenus.forEach(function (o) { if (o !== d) closeMenu(o); });
     d.open = true;
+    placeMenu(d);
     syncAria(d);
   };
+  window.addEventListener("resize", function () {
+    catMenus.forEach(function (d) { if (d.open) placeMenu(d); });
+  });
   catMenus.forEach(function (d) {
     var s = d.querySelector("summary");
     if (!s) return;

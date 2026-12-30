@@ -330,3 +330,8 @@ img,svg,video{max-width:100%;height:auto}
   .search-btn{padding:.55rem .9rem}
   article{padding:.9rem}
 }
+@media(max-width:640px){
+  /* القائمة المنسدلة على الهاتف: طبقة ثابتة فوق كل شيء (يضبط JS موضعها) */
+  ul.cat-menu{position:fixed;top:150px;left:12px;right:12px;inset-inline:12px;
+    min-width:0;max-width:none;z-index:200}
+}
