@@ -93,8 +93,18 @@ article.home{padding:1.6rem}
 table{display:block;overflow-x:auto}
 .contact-box{background:#fcfdfc;border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem;margin:1rem 0}
 .contact-box label{display:block;font-weight:700;margin:.8rem 0 .3rem}
-.contact-box input[type=text],.contact-box select,.contact-box textarea{width:100%;padding:.7rem .85rem;border:2px solid var(--line);border-radius:9px;font-family:inherit;font-size:1rem;background:#fff}
+.contact-box input[type=text],.contact-box input[type=email],.contact-box select,.contact-box textarea{width:100%;padding:.7rem .85rem;border:2px solid var(--line);border-radius:9px;font-family:inherit;font-size:1rem;background:#fff}
 .contact-box textarea{min-height:9rem;resize:vertical}
 .reveal-row{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;margin:.8rem 0}
 .reveal-row .addr{font-weight:800;font-size:1.1rem;direction:ltr;unicode-bidi:embed}
 @media(max-width:640px){article.home{padding:1rem}.hero h1{font-size:1.8rem}.tools-strip{padding:0 .9rem 1rem}}
+
+/* نموذج الاتصال: تعبئة تلقائية ومعاينة */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}
+.optional{color:var(--muted);font-weight:400;font-size:.9rem}
+.preview-box{background:#eef6f1;border:1px solid var(--line);border-radius:var(--radius);padding:.9rem 1.1rem;margin:1rem 0}
+.preview-box h3{margin:.1rem 0 .5rem;color:var(--brand2)}
+.preview-box pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;margin:0;line-height:1.8}
+.btn.small{padding:.45rem 1rem;font-size:.93rem}
+.form-status{font-weight:700;color:var(--brand2)}
+@media(max-width:640px){.form-grid{grid-template-columns:1fr}}

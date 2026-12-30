@@ -135,44 +135,129 @@ document.addEventListener("DOMContentLoaded", function () {
     calc();
   }
 
-  /* صفحة اتصل بنا: إظهار البريد عند الطلب فقط + نموذج يفتح تطبيق البريد */
-  var revealBtn = document.getElementById("reveal-email");
+  /* صفحة اتصل بنا: نموذج تعبئة تلقائية + معاينة + نسخ الرسالة.
+     بريد التواصل فارغ حاليًا بقرار صاحب الموقع حتى يزوّدنا ببريد جديد.
+     عند توفره: ضع أجزاءه هنا مقسمة ومعكوسة (كل جزء معكوس الحروف، والأجزاء بترتيب عكسي)
+     وسيتحول الزر تلقائيًا إلى الإرسال عبر تطبيق البريد مع زر إظهار البريد. */
+  const CONTACT_EMAIL_PARTS = [];
   var contactForm = document.getElementById("contact-form");
-  if (revealBtn || contactForm) {
-    var addr = function(){
-      var parts = ["rf.", "liamtoh", "@", "84nmb"];
-      return parts.map(function(x){ return x.split("").reverse().join(""); }).reverse().join("");
+  if (contactForm) {
+    var cfName = document.getElementById("cf-name");
+    var cfEmail = document.getElementById("cf-email");
+    var cfType = document.getElementById("cf-type");
+    var cfPage = document.getElementById("cf-page");
+    var cfMessage = document.getElementById("cf-message");
+    var cfPreview = document.getElementById("cf-preview");
+    var cfSubmit = document.getElementById("cf-submit");
+    var cfClear = document.getElementById("cf-clear");
+    var cfStatus = document.getElementById("cf-status");
+    var STORE_KEY = "khadamat-dz-contact-v1";
+    var TYPE_LABELS = { correction: "تصحيح معلومة", suggestion: "اقتراح دليل أو خدمة", problem: "مشكلة في الموقع", other: "أخرى" };
+    var contactAddr = function(){
+      if (!CONTACT_EMAIL_PARTS.length) return "";
+      return CONTACT_EMAIL_PARTS.map(function(x){ return x.split("").reverse().join(""); }).reverse().join("");
     };
-    if (revealBtn) revealBtn.addEventListener("click", function(){
-      var slot = document.getElementById("email-slot");
-      var a = addr();
-      slot.innerHTML = "";
-      var link = document.createElement("a");
-      link.href = "mailto:" + a; link.textContent = a; link.className = "addr";
-      var copy = document.createElement("button");
-      copy.type = "button"; copy.className = "btn secondary"; copy.textContent = "نسخ البريد";
-      copy.addEventListener("click", function(){
-        var done = function(){ copy.textContent = "نُسخ البريد ✓"; };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(a).then(done, function(){ copy.textContent = "انسخه يدويًا من الرابط"; });
-        } else {
-          var ta = document.createElement("textarea");
-          ta.value = a; document.body.appendChild(ta); ta.select();
-          try { document.execCommand("copy"); done(); } catch (e) { copy.textContent = "انسخه يدويًا من الرابط"; }
-          ta.remove();
-        }
-      });
-      slot.appendChild(link); slot.appendChild(copy);
-      revealBtn.hidden = true;
+    var templateFor = function(type, page){
+      var pg = page ? "«" + page + "»" : "…";
+      var t = {
+        correction: "السلام عليكم،\nلاحظت في صفحة " + pg + " ما يلي:\n- الجملة أو الخطوة المعنية: …\n- التصحيح المقترح: …\n- المصدر الرسمي الذي يثبت التصحيح: …\n- تاريخ ملاحظتي: …",
+        suggestion: "السلام عليكم،\nأقترح إضافة دليل عن: …\n- لماذا يحتاجه المواطنون: …\n- الموقع أو الجهة الرسمية المعنية: …",
+        problem: "السلام عليكم،\nواجهت مشكلة في صفحة " + pg + ":\n- ما حدث بالضبط: …\n- الجهاز والمتصفح المستعملان: …\n- متى حدثت المشكلة: …",
+        other: "السلام عليكم،\n…"
+      };
+      return t[type] || t.other;
+    };
+    var lastTemplate = "";
+    var applyTemplate = function(){
+      var current = cfMessage.value.trim();
+      if (!current || current === lastTemplate.trim()) {
+        lastTemplate = templateFor(cfType.value, cfPage.value.trim());
+        cfMessage.value = lastTemplate;
+      }
+    };
+    var compose = function(){
+      var typeLabel = TYPE_LABELS[cfType.value] || TYPE_LABELS.other;
+      var page = cfPage.value.trim();
+      var subject = "[" + typeLabel + "] رسالة من موقع دليل خدمات الجزائر" + (page ? " — " + page : "");
+      var lines = [];
+      if (cfName.value.trim()) lines.push("الاسم: " + cfName.value.trim());
+      if (cfEmail.value.trim()) lines.push("بريد الرد: " + cfEmail.value.trim());
+      if (page) lines.push("الصفحة المعنية: " + page);
+      var body = (lines.length ? lines.join("\n") + "\n\n" : "") + cfMessage.value.trim();
+      return { subject: subject, body: body };
+    };
+    var renderPreview = function(){
+      var c = compose();
+      cfPreview.textContent = "الموضوع: " + c.subject + "\n\n" + (c.body || "…");
+    };
+    var saveLocal = function(){
+      try { localStorage.setItem(STORE_KEY, JSON.stringify({ name: cfName.value, email: cfEmail.value, type: cfType.value })); } catch (e) {}
+    };
+    /* تعبئة تلقائية: المحفوظ محليًا أولًا، ثم معاملات الرابط تتغلب على النوع والصفحة */
+    try {
+      var saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+      if (saved) {
+        if (saved.name) cfName.value = saved.name;
+        if (saved.email) cfEmail.value = saved.email;
+        if (saved.type && TYPE_LABELS[saved.type]) cfType.value = saved.type;
+      }
+    } catch (e) {}
+    var params = new URLSearchParams(window.location.search);
+    var pType = params.get("type");
+    var pPage = (params.get("page") || "").replace(/[<>]/g, "").slice(0, 200).trim();
+    if (pType && TYPE_LABELS[pType]) cfType.value = pType;
+    if (pPage) cfPage.value = pPage;
+    applyTemplate();
+    renderPreview();
+    [cfName, cfEmail, cfPage, cfMessage].forEach(function(el){
+      el.addEventListener("input", function(){ saveLocal(); renderPreview(); });
     });
-    if (contactForm) contactForm.addEventListener("submit", function(e){
+    cfType.addEventListener("change", function(){ applyTemplate(); saveLocal(); renderPreview(); });
+    cfPage.addEventListener("input", function(){ applyTemplate(); renderPreview(); });
+    cfClear.addEventListener("click", function(){
+      try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+      cfName.value = ""; cfEmail.value = "";
+      renderPreview();
+      cfStatus.textContent = "مُسحت بياناتك المحفوظة من هذا المتصفح ✓";
+    });
+    /* تفعيل البريد مستقبلًا: يظهر زر الإظهار ويتحول الإرسال إلى تطبيق البريد */
+    var addr = contactAddr();
+    if (addr) {
+      var notice = document.getElementById("contact-email-notice");
+      if (notice) notice.innerHTML = "<strong>بريد التواصل مخفي حمايةً من الرسائل المزعجة.</strong> اضغط الزر لإظهاره، أو املأ النموذج وسيفتح تطبيق البريد في جهازك لترسل منه مباشرة.";
+      var slot = document.getElementById("email-slot");
+      var reveal = document.createElement("button");
+      reveal.type = "button"; reveal.className = "btn secondary"; reveal.textContent = "إظهار بريد التواصل";
+      reveal.addEventListener("click", function(){
+        var link = document.createElement("a");
+        link.href = "mail" + "to:" + addr; link.textContent = addr; link.className = "addr";
+        slot.appendChild(link); reveal.hidden = true;
+      });
+      slot.appendChild(reveal);
+      cfSubmit.textContent = "إرسال عبر تطبيق البريد";
+    }
+    contactForm.addEventListener("submit", function(e){
       e.preventDefault();
-      var name = document.getElementById("cf-name").value.trim();
-      var type = document.getElementById("cf-type").value;
-      var msg = document.getElementById("cf-message").value.trim();
-      var subject = "[" + type + "] رسالة من موقع دليل خدمات الجزائر" + (name ? " — " + name : "");
-      var body = msg + (name ? "\n\n— " + name : "");
-      window.location.href = "mailto:" + addr() + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+      var c = compose();
+      if (addr) {
+        window.location.href = "mail" + "to:" + addr + "?subject=" + encodeURIComponent(c.subject) + "&body=" + encodeURIComponent(c.body);
+        return;
+      }
+      var text = "الموضوع: " + c.subject + "\n\n" + c.body;
+      var done = function(){
+        cfStatus.textContent = "نُسخت رسالتك الجاهزة ✓ احتفظ بها وأرسلها عند تفعيل بريد التواصل.";
+        cfSubmit.textContent = "نُسخت الرسالة ✓";
+        setTimeout(function(){ cfSubmit.textContent = "نسخ الرسالة الجاهزة"; }, 3000);
+      };
+      var fail = function(){ cfStatus.textContent = "تعذر النسخ التلقائي؛ انسخ نص المعاينة أعلاه يدويًا."; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, fail);
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); } catch (err) { fail(); }
+        ta.remove();
+      }
     });
   }
 });
