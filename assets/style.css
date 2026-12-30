@@ -277,3 +277,56 @@ nav.main>a,details.cat>summary{
   .card{break-inside:avoid;box-shadow:none}
   a{color:#000;text-decoration:none}
 }
+
+/* ===== تجاوب محسّن مع الهاتف ===== */
+img,svg,video{max-width:100%;height:auto}
+@media(max-width:640px){
+  body{overflow-x:hidden;-webkit-text-size-adjust:100%}
+  .wrap{padding-inline:max(.8rem,env(safe-area-inset-left)) max(.8rem,env(safe-area-inset-right))}
+  /* شريط تصنيفات قابل للتمرير أفقيًا بدل أسطر كثيرة */
+  nav.main{flex-wrap:nowrap;overflow-x:auto;overflow-y:visible;padding:.15rem .1rem .55rem;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+  nav.main::-webkit-scrollbar{display:none}
+  nav.main>a,details.cat>summary{flex:none;scroll-snap-align:start;min-height:44px;
+    padding:.5rem .95rem}
+  ul.cat-menu{top:calc(100% + .35rem);max-height:62vh}
+  ul.cat-menu a{padding:.7rem .85rem;min-height:44px}
+  /* عناوين ونصوص مريحة */
+  article h1{font-size:1.55rem}
+  article h2{font-size:1.28rem;margin-top:1.5rem}
+  article h3{font-size:1.12rem}
+  .lead{font-size:1.02rem}
+  .crumbs{font-size:.85rem;overflow-x:auto;white-space:nowrap;padding-bottom:.2rem}
+  /* أزرار لمس كبيرة بعرض كامل */
+  .official{display:block;text-align:center;padding:.9rem 1rem}
+  .btn{display:block;width:100%;text-align:center;padding:.85rem 1rem}
+  .btn.small{display:inline-block;width:auto}
+  .card a.go{padding:.6rem 1.3rem;min-height:44px;display:inline-flex;align-items:center}
+  .filters{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:.4rem;
+    scrollbar-width:none}
+  .filters::-webkit-scrollbar{display:none}
+  .filters button{flex:none;min-height:44px}
+  .search-row{border-radius:18px}
+  .searchbox input[type=search]{font-size:16px;padding:.7rem .8rem}
+  .search-btn{min-height:48px}
+  /* جداول وبطاقات */
+  table{font-size:.92rem;-webkit-overflow-scrolling:touch}
+  th,td{padding:.5rem .55rem;white-space:normal}
+  .related ul{grid-template-columns:1fr}
+  .method-grid{grid-template-columns:1fr}
+  .card{padding:1rem}
+  /* أدوات ونماذج: منع تكبير iOS التلقائي وأهداف لمس أكبر */
+  .tool input,.contact-box input,.contact-box select,.contact-box textarea{font-size:16px;padding:.8rem .85rem}
+  .check{padding:.75rem 0}
+  .check input{width:26px;height:26px}
+  details:not(.cat)>summary{padding:.35rem 0;min-height:44px;display:flex;align-items:center}
+  .result{font-size:1.1rem}
+  footer .cols{flex-direction:column;gap:1.1rem;text-align:center}
+  footer.site{padding-bottom:calc(1.8rem + env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){
+  .hero h1{font-size:1.6rem}
+  .brand-name{font-size:1.18rem}
+  .search-btn{padding:.55rem .9rem}
+  article{padding:.9rem}
+}
