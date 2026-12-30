@@ -237,6 +237,37 @@ document.addEventListener("DOMContentLoaded", function () {
     calcMq();
   }
 
+
+  /* حاسبة سن التقاعد: تاريخ بلوغ 60 سنة (و55 للتنبيه) — في المتصفح فقط، دون حفظ */
+  var retBtn = document.getElementById("retirement-calc");
+  if (retBtn) {
+    var fmtDate = function(d){
+      return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+    };
+    retBtn.addEventListener("click", function(){
+      var out = document.getElementById("retirement-result");
+      var val = document.getElementById("birth-date").value;
+      if (!val) { out.textContent = "أدخل تاريخ ميلادك أولًا."; return; }
+      var parts = val.split("-").map(Number);
+      var birth = new Date(parts[0], parts[1]-1, parts[2]);
+      if (isNaN(birth.getTime())) { out.textContent = "تاريخ غير صالح؛ تحقق من اليوم والشهر والسنة."; return; }
+      var d60 = new Date(parts[0]+60, parts[1]-1, parts[2]);
+      var d55 = new Date(parts[0]+55, parts[1]-1, parts[2]);
+      var now = new Date(); now.setHours(0,0,0,0);
+      var msg;
+      if (d60 <= now) {
+        msg = "بلغت 60 سنة في " + fmtDate(d60) + ". تحقق من شرط 15 سنة عمل لدى وكالة CNR إن لم تكن قد أودعت ملفك.";
+      } else {
+        var days = Math.round((d60 - now) / 86400000);
+        var years = Math.floor(days/365.25);
+        var months = Math.floor((days - years*365.25)/30.44);
+        msg = "تبلغ 60 سنة في " + fmtDate(d60) + "، أي بعد نحو " + years + " سنة و" + months + " شهرًا من اليوم.";
+      }
+      msg += " وللتنبيه: المرأة العاملة يمكنها طلب التقاعد من 55 سنة كاملة، أي في " + fmtDate(d55) + "، بنفس شرط مدة العمل. هذه نتيجة تقديرية للقاعدة العامة؛ المعاش يشترط 15 سنة عمل منها 7 سنوات ونصف فعلية مع الاشتراكات.";
+      out.textContent = msg;
+    });
+  }
+
   /* صفحة اتصل بنا: نموذج تعبئة تلقائية + معاينة + نسخ الرسالة.
      بريد التواصل فارغ حاليًا بقرار صاحب الموقع حتى يزوّدنا ببريد جديد.
      عند توفره: ضع أجزاءه هنا مقسمة ومعكوسة (كل جزء معكوس الحروف، والأجزاء بترتيب عكسي)
