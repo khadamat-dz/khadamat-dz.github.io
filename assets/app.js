@@ -212,6 +212,31 @@ document.addEventListener("DOMContentLoaded", function () {
     calcBac();
   }
 
+
+  /* حاسبة ضريبة المقاول الذاتي: IFU 0,5% بحد أدنى 10.000 دج + CASNOS جزافي اختياري */
+  var mqRevenue = document.getElementById("mq-revenue");
+  if (mqRevenue) {
+    var mqCasnos = document.getElementById("mq-casnos");
+    var fmt = function(n){ return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."); };
+    var calcMq = function(){
+      var rev = parseFloat(mqRevenue.value);
+      var out = document.getElementById("mq-result");
+      if (isNaN(rev) || rev < 0) { out.textContent = "أدخل رقم أعمالك السنوي لحساب التقدير."; return; }
+      var raw = rev * 0.005;
+      var ifu = Math.max(raw, 10000);
+      var casnos = (mqCasnos && mqCasnos.value === "flat") ? 24000 : 0;
+      var msg = "الضريبة الجزافية التقديرية: " + fmt(ifu) + " دج في السنة";
+      msg += raw < 10000 ? " (0,5% تساوي " + fmt(raw) + " دج، فيطبق الحد الأدنى 10.000 دج)" : " (0,5% من رقم الأعمال)";
+      if (casnos) msg += "، واشتراك CASNOS الجزافي: " + fmt(casnos) + " دج، والمجموع التقديري: " + fmt(ifu + casnos) + " دج في السنة";
+      msg += ". تقدير توضيحي فقط؛ المبلغ الملزم تحدده مصلحة الضرائب والصندوق.";
+      if (rev > 5000000) msg += " تنبيه: رقم أعمالك يتجاوز سقف 5.000.000 دج المرتبط بنظام المقاول الذاتي؛ استشر مصلحة الضرائب حول الشكل القانوني المناسب.";
+      out.textContent = msg;
+    };
+    mqRevenue.addEventListener("input", calcMq);
+    if (mqCasnos) mqCasnos.addEventListener("change", calcMq);
+    calcMq();
+  }
+
   /* صفحة اتصل بنا: نموذج تعبئة تلقائية + معاينة + نسخ الرسالة.
      بريد التواصل فارغ حاليًا بقرار صاحب الموقع حتى يزوّدنا ببريد جديد.
      عند توفره: ضع أجزاءه هنا مقسمة ومعكوسة (كل جزء معكوس الحروف، والأجزاء بترتيب عكسي)
