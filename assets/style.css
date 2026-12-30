@@ -132,3 +132,11 @@ ul.cat-menu a[aria-current="page"]{background:var(--brand);color:#fff;font-weigh
   details.cat>summary{padding:.3rem .65rem}
   ul.cat-menu{inset-inline:0;min-width:0;max-width:none;top:calc(100% + .3rem)}
 }
+
+/* تأكيد تباين شريط التصنيفات */
+header.site nav.main details.cat>summary{color:#fff;background:rgba(255,255,255,.16)}
+header.site nav.main details.cat.current>summary{background:#fff;color:var(--brand2)}
+header.site nav.main ul.cat-menu{background:#fff}
+header.site nav.main ul.cat-menu a{color:var(--brand2);background:transparent}
+header.site nav.main ul.cat-menu a:hover,header.site nav.main ul.cat-menu a:focus{background:#e7f3ec;color:var(--brand2)}
+header.site nav.main ul.cat-menu a[aria-current="page"]{background:var(--brand);color:#fff}
