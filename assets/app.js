@@ -2,22 +2,64 @@
 /* دليل خدمات الجزائر — أدوات تعمل في المتصفح فقط، لا تُرسل أي بيانات */
 document.addEventListener("DOMContentLoaded", function () {
 
-  /* شريط التصنيفات: إغلاق القوائم الأخرى، وEsc، والنقر خارجها (تعمل القوائم دون JS أيضًا) */
+  /* شريط التصنيفات: قوائم منسدلة بتلاشٍ عند الفتح والإغلاق.
+     قائمة واحدة مفتوحة في كل مرة، وإغلاق بـEsc أو النقر خارجها،
+     ومزامنة aria-expanded. دون JS تعمل القوائم أصلًا بعنصر details. */
   var catMenus = Array.prototype.slice.call(document.querySelectorAll("details.cat"));
+  var reduceMotion = !!(window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var CLOSE_MS = reduceMotion ? 0 : 190;
+  var syncAria = function (d) {
+    var s = d.querySelector("summary");
+    if (s) s.setAttribute("aria-expanded",
+      d.open && !d.classList.contains("closing") ? "true" : "false");
+  };
+  var cancelClose = function (d) {
+    if (d._closeTimer) { clearTimeout(d._closeTimer); d._closeTimer = null; }
+    d.classList.remove("closing");
+  };
+  var closeMenu = function (d) {
+    if (!d.open || d.classList.contains("closing")) return;
+    if (!CLOSE_MS) { d.open = false; syncAria(d); return; }
+    d.classList.add("closing");
+    syncAria(d);
+    d._closeTimer = setTimeout(function () {
+      d._closeTimer = null;
+      d.open = false;
+      d.classList.remove("closing");
+      syncAria(d);
+    }, CLOSE_MS);
+  };
+  var openMenu = function (d) {
+    cancelClose(d);
+    catMenus.forEach(function (o) { if (o !== d) closeMenu(o); });
+    d.open = true;
+    syncAria(d);
+  };
   catMenus.forEach(function (d) {
-    d.addEventListener("toggle", function () {
-      if (d.open) catMenus.forEach(function (o) { if (o !== d) o.open = false; });
+    var s = d.querySelector("summary");
+    if (!s) return;
+    syncAria(d);
+    s.addEventListener("click", function (e) {
+      e.preventDefault(); /* نتولى الفتح/الإغلاق بأنفسنا لأجل حركة التلاشي */
+      if (d.classList.contains("closing")) { cancelClose(d); syncAria(d); }
+      else if (d.open) closeMenu(d);
+      else openMenu(d);
     });
   });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
     catMenus.forEach(function (d) {
-      if (d.open) { d.open = false; var s = d.querySelector("summary"); if (s) s.focus(); }
+      if (d.open && !d.classList.contains("closing")) {
+        closeMenu(d);
+        var s = d.querySelector("summary");
+        if (s) s.focus();
+      }
     });
   });
   document.addEventListener("click", function (e) {
     catMenus.forEach(function (d) {
-      if (d.open && !d.contains(e.target)) d.open = false;
+      if (d.open && !d.contains(e.target)) closeMenu(d);
     });
   });
 

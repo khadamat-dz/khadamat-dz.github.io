@@ -211,7 +211,66 @@ footer .cols>div{flex:1 1 220px}
   .row{grid-template-columns:1fr 1fr}
   .form-grid{grid-template-columns:1fr}
 }
+/* ===== تأثيرات التلاشي والحركة الاحترافية ===== */
+@keyframes fade-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes menu-in{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes menu-out{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-6px) scale(.98)}}
+@keyframes card-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes faq-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+
+/* ظهور تدريجي للمحتوى عند تحميل الصفحة */
+main>article,.hero{animation:fade-up .45s ease both}
+article.home>section{animation:fade-up .5s ease both}
+article.home>section:nth-of-type(2){animation-delay:.05s}
+article.home>section:nth-of-type(3){animation-delay:.1s}
+article.home>section:nth-of-type(4){animation-delay:.15s}
+article.home>section:nth-of-type(n+5){animation-delay:.2s}
+.chipbar{animation:fade-up .4s ease both}
+
+/* القوائم المنسدلة: تلاشٍ مع انزلاق خفيف عند الفتح والإغلاق */
+ul.cat-menu{transform-origin:top;will-change:opacity,transform}
+details.cat[open] ul.cat-menu{animation:menu-in .2s ease both}
+details.cat.closing ul.cat-menu{animation:menu-out .18s ease both;pointer-events:none}
+details.cat>summary::after{transition:transform .2s ease}
+ul.cat-menu a{transition:background .15s ease,color .15s ease,transform .15s ease}
+ul.cat-menu a:hover,ul.cat-menu a:focus{transform:translateX(-3px)}
+
+/* أسئلة شائعة: تلاشي الإجابة عند الفتح */
+details:not(.cat)[open]>*:not(summary){animation:faq-in .25s ease both}
+details:not(.cat)>summary{transition:color .15s ease}
+details:not(.cat)>summary:hover{color:var(--brand)}
+
+/* بطاقات وروابط وأزرار: انتقالات ناعمة ورفع خفيف */
+a{transition:color .15s ease}
+.card{animation:card-in .35s ease both;
+  transition:box-shadow .25s ease,transform .25s ease,border-color .25s ease}
+.card:hover{transform:translateY(-3px)}
+.card a.go,.official,.btn,.search-btn,.filters button{
+  transition:background .2s ease,color .2s ease,border-color .2s ease,
+  transform .2s ease,box-shadow .2s ease}
+.card a.go:hover,.official:hover,.btn:hover,.search-btn:hover{transform:translateY(-1px)}
+.card a.go:active,.official:active,.btn:active,.search-btn:active{transform:translateY(0)}
+.method{transition:transform .25s ease,box-shadow .25s ease}
+.method:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.related li a{transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+.related li a:hover{transform:translateY(-2px)}
+nav.main>a,details.cat>summary{
+  transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease}
+.search-row{transition:border-color .2s ease,box-shadow .2s ease}
+.search-row:focus-within{box-shadow:0 4px 16px rgba(18,154,82,.18)}
+.tool input,.contact-box input,.contact-box select,.contact-box textarea{
+  transition:border-color .2s ease,box-shadow .2s ease}
+.tool input:focus,.contact-box input:focus,.contact-box select:focus,.contact-box textarea:focus{
+  border-color:var(--brand-bright);box-shadow:0 0 0 3px rgba(18,154,82,.15);outline:none}
+.result{animation:faq-in .3s ease both}
+
+/* احترام تفضيل تقليل الحركة */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
 @media print{
+  *,*::before,*::after{animation:none!important;transition:none!important}
   header.site,footer.site,.chipbar,.searchbox,.filters,.official,.btn{display:none!important}
   body{background:#fff}
   article,.cat-section,.tools-strip,.hero{border:0;box-shadow:none;padding:0}
