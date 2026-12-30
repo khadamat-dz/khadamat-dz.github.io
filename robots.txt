@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://khadamat-dz.github.io/sitemap.xml
