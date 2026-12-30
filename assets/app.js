@@ -610,4 +610,36 @@ document.addEventListener("DOMContentLoaded", function () {
       jupdate();
     });
   }
+
+  /* قائمة وثائق السيارة */
+  var carBoxes = Array.prototype.slice.call(document.querySelectorAll("[data-car-check]"));
+  if (carBoxes.length) {
+    var CKEY = "khadamat-dz-car-checklist-v1";
+    var csaved = {};
+    try { csaved = JSON.parse(localStorage.getItem(CKEY) || "{}"); } catch (err) { csaved = {}; }
+    var cbar = document.getElementById("car-progress");
+    var clabel = document.getElementById("car-label");
+    var cupdate = function(){
+      var done = carBoxes.filter(function(b){ return b.checked; }).length;
+      if (cbar) { cbar.max = carBoxes.length; cbar.value = done; }
+      if (clabel) clabel.textContent = "جهّزت " + done + " من " + carBoxes.length + " عنصرًا." +
+        (done === carBoxes.length ? " وثائق سيارتك مكتملة ظاهريًا؛ راجع آجال الانتهاء قبل السير." : "");
+      var state = {};
+      carBoxes.forEach(function(b){ state[b.getAttribute("data-car-check")] = b.checked; });
+      try { localStorage.setItem(CKEY, JSON.stringify(state)); } catch (err) {}
+    };
+    carBoxes.forEach(function(b){
+      b.checked = !!csaved[b.getAttribute("data-car-check")];
+      b.addEventListener("change", cupdate);
+    });
+    cupdate();
+    var cprint = document.getElementById("car-print");
+    if (cprint) cprint.addEventListener("click", function(){ window.print(); });
+    var cclear = document.getElementById("car-clear");
+    if (cclear) cclear.addEventListener("click", function(){
+      carBoxes.forEach(function(b){ b.checked = false; });
+      try { localStorage.removeItem(CKEY); } catch (err) {}
+      cupdate();
+    });
+  }
 });
