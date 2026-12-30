@@ -26,7 +26,7 @@ header.site{background:linear-gradient(180deg,#0d6b3c,#0b5d34 70%,#094e2c);color
 .brand small{font-weight:400;font-size:.88rem;opacity:.92}
 
 /* ===== شريط شرائح التصنيفات ===== */
-.chipbar{padding:.9rem 0 .2rem}
+.chipbar{padding:.9rem 0 .2rem;position:relative;z-index:70}
 nav.main{position:relative;display:flex;flex-wrap:wrap;gap:.55rem;align-items:flex-start}
 nav.main>a,details.cat>summary{display:inline-flex;align-items:center;gap:.45rem;
   background:#fff;color:var(--brand2);border:1.5px solid var(--line);border-radius:999px;
@@ -48,7 +48,7 @@ details.cat>summary::after{content:"▾";font-size:.85em;display:inline-block;tr
 details.cat[open]>summary::after{transform:rotate(180deg)}
 details.cat[open]>summary{background:var(--mint);border-color:var(--brand-bright)}
 details.cat.current[open]>summary{background:var(--brand)}
-ul.cat-menu{position:absolute;top:calc(100% + .5rem);inset-inline-start:0;z-index:60;
+ul.cat-menu{position:absolute;top:calc(100% + .5rem);inset-inline-start:0;z-index:80;
   min-width:280px;max-width:min(350px,92vw);max-height:min(70vh,560px);overflow-y:auto;
   overscroll-behavior:contain;margin:0;padding:.55rem;list-style:none;background:#fff;
   border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-lg)}
@@ -62,7 +62,7 @@ ul.cat-menu li.cat-head{font-weight:800;color:var(--brand2);background:var(--min
 ul.cat-menu li.cat-head:first-child{margin-top:0}
 
 /* ===== المحتوى والبطاقات ===== */
-main{padding-bottom:2rem}
+main{padding-bottom:2rem;position:relative;z-index:1}
 .crumbs{color:var(--muted);font-size:.92rem;margin:1rem 0 .2rem}
 .crumbs a{color:var(--muted)}
 article{background:var(--card);border:1px solid var(--line);border-radius:20px;
