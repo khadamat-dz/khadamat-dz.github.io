@@ -2,6 +2,25 @@
 /* دليل خدمات الجزائر — أدوات تعمل في المتصفح فقط، لا تُرسل أي بيانات */
 document.addEventListener("DOMContentLoaded", function () {
 
+  /* شريط التصنيفات: إغلاق القوائم الأخرى، وEsc، والنقر خارجها (تعمل القوائم دون JS أيضًا) */
+  var catMenus = Array.prototype.slice.call(document.querySelectorAll("details.cat"));
+  catMenus.forEach(function (d) {
+    d.addEventListener("toggle", function () {
+      if (d.open) catMenus.forEach(function (o) { if (o !== d) o.open = false; });
+    });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    catMenus.forEach(function (d) {
+      if (d.open) { d.open = false; var s = d.querySelector("summary"); if (s) s.focus(); }
+    });
+  });
+  document.addEventListener("click", function (e) {
+    catMenus.forEach(function (d) {
+      if (d.open && !d.contains(e.target)) d.open = false;
+    });
+  });
+
   /* بحث الخدمات + فلتر الفئات (الصفحة الرئيسية) */
   var search = document.getElementById("service-search");
   var cards = Array.prototype.slice.call(document.querySelectorAll("[data-search]"));
